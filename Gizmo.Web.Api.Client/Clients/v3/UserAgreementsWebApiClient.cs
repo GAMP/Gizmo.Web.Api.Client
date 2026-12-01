@@ -45,6 +45,12 @@ namespace Gizmo.Web.Api.Clients
             return GetAsync<UserAgreementModel>(parameters, ct);
         }
 
+        public Task<UserAgreementConfigurationModel> GetConfigurationAsync(int id, CancellationToken ct = default)
+        {
+            var parameters = new UriParameters([id, "configuration"]);
+            return GetAsync<UserAgreementConfigurationModel>(parameters, ct);
+        }
+
         public Task<DeleteResult> DeleteAsync(int id, CancellationToken ct = default)
         {
             var parameters = new UriParameters(id);
