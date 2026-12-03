@@ -28,6 +28,18 @@ namespace Gizmo.Web.Api.Clients
             return GetAsync<NewsModel>(parameters, cancellationToken);
         }
 
+        public Task<NewsImageModel> GetImageAsync(string fileName, CancellationToken cancellationToken = default)
+        {
+            var parameters = new UriParameters(["image", fileName]);
+            return GetAsync<NewsImageModel>(parameters, cancellationToken);
+        }
+
+        public Task<string> SaveImageAsync(NewsImageModel image, CancellationToken cancellationToken = default)
+        {
+            var parameters = new UriParameters(["image"]);
+            return PostAsync<string>(parameters, image, cancellationToken);
+        }
+
         public Task<CreateResult> CreateAsync(NewsCreateModel model, CancellationToken cancellationToken = default)
         {
             var parameters = new UriParameters();
