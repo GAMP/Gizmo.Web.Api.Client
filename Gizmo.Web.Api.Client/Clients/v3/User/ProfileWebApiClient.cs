@@ -43,6 +43,15 @@ namespace Gizmo.Web.Api.User.Clients
         }
 
         /// <summary>
+        /// Changes the username of the current user.
+        /// </summary>
+        public Task<UpdateResult> ChangeUsernameAsync(UserRenameModel model, CancellationToken cancellationToken = default)
+        {
+            var parameters = new UriParameters(["username"]);
+            return PutAsync<UpdateResult>(parameters, model, cancellationToken);
+        }
+
+        /// <summary>
         /// Deletes the current user account (soft delete).
         /// </summary>
         public Task<DeleteResult> DeleteAsync(CancellationToken cancellationToken = default)
