@@ -55,5 +55,17 @@ namespace Gizmo.Web.Api.Clients
             var parameters = new UriParameters([id, "billingprofiles"]);
             return DeleteAsync<DeleteResult>(parameters, cancellationToken);
         }
+
+        public Task<HostGroupProductAvailabilityModel> GetProductAvailabilityAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var parameters = new UriParameters([id, "productavailability"]);
+            return GetAsync<HostGroupProductAvailabilityModel>(parameters, cancellationToken);
+        }
+
+        public Task<UpdateResult> UpdateProductAvailabilityAsync(int id, HostGroupProductAvailabilityModel model, CancellationToken cancellationToken = default)
+        {
+            var parameters = new UriParameters([id, "productavailability"]);
+            return PutAsync<UpdateResult>(parameters, model, cancellationToken);
+        }
     }
 }
