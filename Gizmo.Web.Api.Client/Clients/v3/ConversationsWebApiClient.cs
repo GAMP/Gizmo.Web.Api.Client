@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.ServerSentEvents;
@@ -104,6 +105,66 @@ namespace Gizmo.Web.Api.Clients
         public Task<ConversationMessageCreateResultModel> SendMessageAsync(Guid id, ConversationMessageCreateModel model, CancellationToken cancellationToken = default)
         {
             return PostAsync<ConversationMessageCreateResultModel>(new UriParameters([id, "messages"]), model, cancellationToken);
+        }
+
+        /// <summary>
+        /// Sends a message with images; support conversations only.
+        /// </summary>
+        /// <param name="id">Conversation id.</param>
+        /// <param name="model">The message; it may have no parts, a message can be images alone. Sending the same
+        /// client message id again returns the original id and time.</param>
+        /// <param name="files">The images: PNG, JPEG, GIF or WebP.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <remarks>
+        /// The images are kept by Gizmo support's helpdesk, not by the server; the stored message carries a part for
+        /// each, read back with <see cref="GetFileAsync"/>.
+        /// </remarks>
+        public async Task<ConversationMessageCreateResultModel> SendMessageAsync(Guid id, ConversationMessageCreateModel model, IReadOnlyList<ConversationFileUpload> files, CancellationToken cancellationToken = default)
+        {
+            using var content = new MultipartFormDataContent();
+
+            //the message goes as JSON in a field of its own, whatever serializer the client otherwise uses
+            content.Add(new StringContent(JsonSerializer.Serialize(model, STREAM_JSON_OPTIONS)), "message");
+
+            foreach (var file in files)
+            {
+                var part = new ByteArrayContent(file.Content);
+                part.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+                content.Add(part, "files", file.Name);
+            }
+
+            return await PostAsync<ConversationMessageCreateResultModel>(new UriParameters([id, "messages", "files"]), content, cancellationToken);
+        }
+
+        /// <summary>
+        /// Reads an image attached to a message.
+        /// </summary>
+        /// <param name="id">Conversation id.</param>
+        /// <param name="fileId">The file id, from the message's attachment part.</param>
+        /// <param name="thumbnail">Whether a small version is enough.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The image and its content type.</returns>
+        /// <remarks>
+        /// The server reads it from the helpdesk each time: it answers not found once the helpdesk no longer has the
+        /// image, and unavailable while the helpdesk cannot be reached.
+        /// </remarks>
+        public async Task<(byte[] Content, string ContentType)> GetFileAsync(Guid id, Guid fileId, bool thumbnail = false, CancellationToken cancellationToken = default)
+        {
+            var query = new Dictionary<string, string>();
+
+            if (thumbnail)
+                query["thumbnail"] = "true";
+
+            var (response, stream, _) = await GetContentStreamAsync(new UriParameters([id, "files", fileId], query), cancellationToken);
+
+            using (response)
+            using (stream)
+            {
+                using var buffer = new MemoryStream();
+                await stream.CopyToAsync(buffer, cancellationToken);
+
+                return (buffer.ToArray(), response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream");
+            }
         }
 
         /// <summary>

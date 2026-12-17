@@ -711,5 +711,23 @@ namespace Gizmo.Web.Api.Clients
             var parameters = new UriParameters(["ai"]);
             return PostAsync<UpdateResult>(parameters, options, cancellationToken);
         }
+
+        public Task<ConversationOptions> ConversationsAsync(CancellationToken cancellationToken = default)
+        {
+            var parameters = new UriParameters(["conversations"]);
+            return GetAsync<ConversationOptions>(parameters, cancellationToken);
+        }
+
+        public Task<StoreOptionsReadPack> ConversationsPackAsync(CancellationToken cancellationToken = default)
+        {
+            var parameters = new UriParameters(["conversations", "pack"]);
+            return GetAsync<StoreOptionsReadPack>(parameters, cancellationToken);
+        }
+
+        public Task<UpdateResult> ConversationsAsync(ConversationOptions options, CancellationToken cancellationToken = default)
+        {
+            var parameters = new UriParameters(["conversations"]);
+            return PostAsync<UpdateResult>(parameters, options, cancellationToken);
+        }
     }
 }
