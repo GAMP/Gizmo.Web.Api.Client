@@ -114,6 +114,45 @@ namespace Gizmo.Web.Api.Clients
             }
         }
 
+        /// <summary>
+        /// Downloads the empty user import template workbook (header row only).
+        /// </summary>
+        public Task<Stream> ExportImportUsersTemplateAsync(CancellationToken cancellationToken = default)
+        {
+            var parameters = new UriParameters(["import", "template"], new Dictionary<string, string>());
+
+            return GetImportUsersWorkbookAsync(parameters, cancellationToken);
+        }
+
+        /// <summary>
+        /// Downloads the user import example workbook, numbers are formatted for the default country of the model.
+        /// </summary>
+        public Task<Stream> ExportImportUsersExampleAsync(UsersImportOptionsModel model, CancellationToken cancellationToken = default)
+        {
+            var parameters = new UriParameters(["import", "example"], new Dictionary<string, string>()
+            {
+                { nameof(UsersImportOptionsModel.DefaultCountryCode), model.DefaultCountryCode }
+            });
+
+            return GetImportUsersWorkbookAsync(parameters, cancellationToken);
+        }
+
+        private async Task<Stream> GetImportUsersWorkbookAsync(UriParameters parameters, CancellationToken cancellationToken)
+        {
+            var stream = new MemoryStream();
+            try
+            {
+                await GetContentCopyAsync(parameters, stream, cancellationToken).ConfigureAwait(false);
+                stream.Seek(0, SeekOrigin.Begin);
+                return stream;
+            }
+            catch
+            {
+                stream.Dispose();
+                throw;
+            }
+        }
+
         public Task<UpdateResult> UpdateAsync(UserModelUpdate model, CancellationToken cancellationToken = default)
         {
             var parameters = new UriParameters();
