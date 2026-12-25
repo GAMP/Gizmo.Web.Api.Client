@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,6 +19,16 @@ namespace Gizmo.Web.Api.User.Clients
         public Task<UserProfileModel> GetAsync(CancellationToken cancellationToken = default)
         {
             var parameters = new UriParameters();
+            return GetAsync<UserProfileModel>(parameters, cancellationToken);
+        }
+
+        /// <summary>
+        /// Gets the current user's profile and includes the profile picture when available.
+        /// </summary>
+        public Task<UserProfileModel> GetWithPictureAsync(CancellationToken cancellationToken = default)
+        {
+            var query = new Dictionary<string, string> { ["includePicture"] = "true" };
+            var parameters = new UriParameters([], query);
             return GetAsync<UserProfileModel>(parameters, cancellationToken);
         }
 
